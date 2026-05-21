@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AetherRift Sky Forensics</title>
+    <meta
+      name="description"
+      content="AetherRift analyzes sky objects, cloud phenomena, and unusual sun effects in uploaded photos and videos with evidence-based explanations."
+    />
+    <meta name="theme-color" content="#07111f" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html" aria-label="AetherRift home">
+          <span class="brand-mark">AR</span>
+          <span>AetherRift</span>
+        </a>
+        <nav aria-label="Primary">
+          <a href="#analyzer">Analyzer</a>
+          <a href="#results">Results</a>
+          <a href="#checks">Checks</a>
+        </nav>
+      </header>
+
+      <section class="hero" id="analyzer">
+        <div class="hero-copy">
+          <h1>Decode what broke the sky open.</h1>
+          <p>
+            Upload a sky photo or video. AetherRift reads objects, clouds, sunlight,
+            halos, rays, reflections, and atmospheric effects, then separates scientific
+            explanations from unknown or symbolic possibilities.
+          </p>
+        </div>
+
+        <section class="uploader" aria-label="Upload sky media">
+          <label class="drop-zone" for="skyFile">
+            <input id="skyFile" type="file" accept="image/*,video/*" capture="environment" />
+            <span class="drop-title">Choose sky photo or video</span>
+            <span id="fileName">No file selected</span>
+          </label>
+
+          <div class="media-preview" id="mediaPreview" aria-live="polite">
+            <span>No sky capture loaded</span>
+          </div>
+
+          <div class="metadata-grid">
+            <label>
+              Approx. location
+              <input id="captureLocation" type="text" placeholder="City/state or nearest landmark" />
+            </label>
+            <label>
+              Date/time
+              <input id="captureTime" type="text" placeholder="Example: May 21, 2026 9:15 PM" />
+            </label>
+            <label>
+              Direction
+              <input id="captureDirection" type="text" placeholder="North, west, overhead, unknown" />
+            </label>
+            <label>
+              Notes
+              <textarea id="captureNotes" rows="3" placeholder="Optional: movement, sound, color, blinking, weather, zoom level"></textarea>
+            </label>
+          </div>
+
+          <div class="button-row">
+            <button id="rerunAnalysis" type="button">Re-run Analysis</button>
+            <button id="clearCase" type="button" class="secondary">Clear</button>
+          </div>
+        </section>
+      </section>
+
+      <section class="status-strip" aria-live="polite">
+        <div>
+          <span class="label">Status</span>
+          <strong id="statusText">Upload media to start.</strong>
+        </div>
+        <div>
+          <span class="label">Frames</span>
+          <strong id="frameCount">0</strong>
+        </div>
+        <div>
+          <span class="label">Mode</span>
+          <strong id="analysisMode">Local + AI</strong>
+        </div>
+      </section>
+
+      <section class="results-grid" id="results">
+        <article class="panel direct-answer">
+          <span class="label">Direct forensic read</span>
+          <h2 id="directAnswer">No sky phenomenon analyzed yet.</h2>
+          <p id="confidenceLine">Upload a photo or video for category, confidence, and evidence.</p>
+        </article>
+
+        <article class="panel">
+          <span class="label">Science summary</span>
+          <ul id="scienceSummary" class="plain-list">
+            <li>Physics, weather, optics, astronomy, and aircraft explanations will appear here.</li>
+          </ul>
+        </article>
+
+        <article class="panel">
+          <span class="label">Other / symbolic read</span>
+          <p id="otherInterpretation" class="muted-copy">Speculative meaning, lore, or unknown possibilities will stay clearly separated from evidence.</p>
+        </article>
+
+        <article class="panel">
+          <span class="label">Top candidates</span>
+          <div id="candidateList" class="candidate-list">
+            <p class="empty">Aircraft, drone, bird, balloon, satellite, meteor, star/planet, cloud form, sun halo, sundog, corona, iridescence, rays, reflection, and camera-artifact candidates will appear here.</p>
+          </div>
+        </article>
+
+        <article class="panel">
+          <span class="label">Frame / image read</span>
+          <ul id="frameFindings" class="plain-list">
+            <li>Video frame observations will appear here after upload.</li>
+          </ul>
+        </article>
+
+        <article class="panel">
+          <span class="label">Visible evidence</span>
+          <ul id="evidenceList" class="plain-list">
+            <li>Lighting, shape, motion, trail, blinking, and camera clues will appear here.</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="checks" id="checks">
+        <article>
+          <h2>Follow-up checks</h2>
+          <ul id="nextSteps" class="plain-list">
+            <li>Upload a sky capture to get exact next checks.</li>
+          </ul>
+        </article>
+        <article>
+          <h2>Research links</h2>
+          <p id="researchQuery">No query generated yet.</p>
+          <div id="researchLinks" class="research-links"></div>
+        </article>
+      </section>
+    </main>
+
+    <script src="./app.js?v=3-aetherrift-sky-forensics"></script>
+  </body>
+</html>
