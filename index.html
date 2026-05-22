@@ -61,11 +61,18 @@
             <span></span>
             <span></span>
           </div>
-          <label class="drop-zone" for="skyFile">
-            <input id="skyFile" type="file" accept="image/*,video/*" capture="environment" />
-            <span class="drop-title">Choose sky photo or video</span>
-            <span id="fileName">No file selected</span>
-          </label>
+          <div class="upload-choices">
+            <label class="drop-zone" for="skyFile">
+              <input id="skyFile" type="file" accept="image/*,video/*" />
+              <span class="drop-title">Choose saved photo or video</span>
+              <span id="fileName">No file selected</span>
+            </label>
+            <label class="drop-zone camera-zone" for="skyCamera">
+              <input id="skyCamera" type="file" accept="image/*,video/*" capture="environment" />
+              <span class="drop-title">Open camera</span>
+              <span>Capture new sky media</span>
+            </label>
+          </div>
 
           <div class="media-preview" id="mediaPreview" aria-live="polite">
             <span>No sky capture loaded</span>
@@ -268,6 +275,6 @@
       </section>
     </main>
 
-    <script src="./app.js?v=3-aetherrift-sky-forensics"></script>
+    <script src="./app.js?v=4-aetherrift-sky-forensics"></script>
   </body>
 </html>

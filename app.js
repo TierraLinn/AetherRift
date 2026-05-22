@@ -38,6 +38,7 @@ const skyCategories = [
 
 const els = {
   file: document.querySelector("#skyFile"),
+  camera: document.querySelector("#skyCamera"),
   fileName: document.querySelector("#fileName"),
   preview: document.querySelector("#mediaPreview"),
   status: document.querySelector("#statusText"),
@@ -75,13 +76,24 @@ function initAetherField() {
 
   const ctx = canvas.getContext("2d", { alpha: false });
   const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const riftImage = new Image();
   const pointer = { x: 0.58, y: 0.36, tx: 0.58, ty: 0.36 };
   const stars = [];
   const sparks = [];
+  const meteors = [];
+  const fractures = [];
+  const ribbons = [];
   let width = 0;
   let height = 0;
   let dpr = 1;
   let frame = 0;
+  let imageReady = false;
+
+  riftImage.onload = () => {
+    imageReady = true;
+    if (prefersReducedMotion) renderReduced();
+  };
+  riftImage.src = "./assets/aetherrift-rift-sky.png";
 
   function resetField() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -95,6 +107,9 @@ function initAetherField() {
 
     stars.length = 0;
     sparks.length = 0;
+    meteors.length = 0;
+    fractures.length = 0;
+    ribbons.length = 0;
 
     const starCount = Math.max(90, Math.floor((width * height) / 11000));
     for (let index = 0; index < starCount; index += 1) {
@@ -118,6 +133,40 @@ function initAetherField() {
         phase: Math.random() * Math.PI * 2
       });
     }
+
+    const meteorCount = Math.max(7, Math.floor(width / 170));
+    for (let index = 0; index < meteorCount; index += 1) {
+      meteors.push({
+        x: Math.random() * width * 1.15 - width * 0.18,
+        y: Math.random() * height * 0.48 + height * 0.02,
+        length: 90 + Math.random() * 220,
+        speed: 0.000045 + Math.random() * 0.000095,
+        phase: Math.random()
+      });
+    }
+
+    const fractureCount = Math.max(8, Math.floor(width / 150));
+    for (let index = 0; index < fractureCount; index += 1) {
+      fractures.push({
+        x: width * (0.56 + Math.random() * 0.33),
+        y: height * (0.05 + Math.random() * 0.62),
+        length: Math.min(width, height) * (0.12 + Math.random() * 0.32),
+        angle: -1.1 + Math.random() * 1.8,
+        phase: Math.random() * Math.PI * 2,
+        jag: Array.from({ length: 7 }, () => (Math.random() - 0.5) * 44)
+      });
+    }
+
+    const ribbonCount = width < 720 ? 4 : 7;
+    for (let index = 0; index < ribbonCount; index += 1) {
+      ribbons.push({
+        y: height * (0.26 + Math.random() * 0.42),
+        amplitude: 26 + Math.random() * 72,
+        thickness: 12 + Math.random() * 30,
+        phase: Math.random() * Math.PI * 2,
+        hue: index % 3
+      });
+    }
   }
 
   function colorFor(tint, alpha) {
@@ -126,14 +175,58 @@ function initAetherField() {
     return `rgba(112, 215, 255, ${alpha})`;
   }
 
+  function drawCoverImage(image, panX, panY) {
+    const imageRatio = image.naturalWidth / image.naturalHeight;
+    const canvasRatio = width / height;
+    let drawWidth = width;
+    let drawHeight = height;
+
+    if (imageRatio > canvasRatio) {
+      drawHeight = height;
+      drawWidth = height * imageRatio;
+    } else {
+      drawWidth = width;
+      drawHeight = width / imageRatio;
+    }
+
+    const extraX = Math.max(0, drawWidth - width);
+    const extraY = Math.max(0, drawHeight - height);
+    const x = -extraX * 0.58 + panX;
+    const y = -extraY * 0.48 + panY;
+    ctx.drawImage(image, x, y, drawWidth, drawHeight);
+  }
+
   function drawBackground(time) {
     const sunX = width * (0.73 + (pointer.x - 0.5) * 0.05);
     const sunY = height * (0.19 + (pointer.y - 0.5) * 0.06);
-    const sky = ctx.createLinearGradient(0, 0, width, height);
-    sky.addColorStop(0, "#050b17");
-    sky.addColorStop(0.42, "#071526");
-    sky.addColorStop(1, "#020409");
-    ctx.fillStyle = sky;
+    ctx.fillStyle = "#02050d";
+    ctx.fillRect(0, 0, width, height);
+
+    if (imageReady) {
+      const panX = (pointer.x - 0.5) * -34;
+      const panY = (pointer.y - 0.5) * -22 + Math.sin(time * 0.00018) * 8;
+      drawCoverImage(riftImage, panX, panY);
+    } else {
+      const sky = ctx.createLinearGradient(0, 0, width, height);
+      sky.addColorStop(0, "#050b17");
+      sky.addColorStop(0.42, "#071526");
+      sky.addColorStop(1, "#020409");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    const cinematicShade = ctx.createLinearGradient(0, 0, width, 0);
+    cinematicShade.addColorStop(0, "rgba(1, 5, 14, 0.76)");
+    cinematicShade.addColorStop(0.34, "rgba(1, 5, 14, 0.42)");
+    cinematicShade.addColorStop(0.7, "rgba(1, 5, 14, 0.05)");
+    cinematicShade.addColorStop(1, "rgba(1, 5, 14, 0.22)");
+    ctx.fillStyle = cinematicShade;
+    ctx.fillRect(0, 0, width, height);
+
+    const horizonShade = ctx.createLinearGradient(0, height * 0.5, 0, height);
+    horizonShade.addColorStop(0, "rgba(1, 5, 14, 0)");
+    horizonShade.addColorStop(1, "rgba(1, 5, 14, 0.62)");
+    ctx.fillStyle = horizonShade;
     ctx.fillRect(0, 0, width, height);
 
     const glow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, Math.max(width, height) * 0.7);
@@ -153,6 +246,33 @@ function initAetherField() {
     ctx.fillRect(0, height * 0.5, width, height * 0.5);
 
     drawHalo(sunX, sunY, time);
+  }
+
+  function drawAuroraRibbons(time) {
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ribbons.forEach((ribbon, index) => {
+      const startY = ribbon.y + (pointer.y - 0.5) * (30 + index * 7);
+      const gradient = ctx.createLinearGradient(0, startY - 80, width, startY + 80);
+      gradient.addColorStop(0, "rgba(112, 215, 255, 0)");
+      gradient.addColorStop(0.32, ribbon.hue === 0 ? "rgba(112, 215, 255, 0.13)" : "rgba(158, 243, 200, 0.1)");
+      gradient.addColorStop(0.58, ribbon.hue === 2 ? "rgba(255, 211, 122, 0.12)" : "rgba(138, 96, 255, 0.1)");
+      gradient.addColorStop(1, "rgba(112, 215, 255, 0)");
+
+      ctx.beginPath();
+      ctx.moveTo(-80, startY);
+      for (let x = -80; x <= width + 80; x += 80) {
+        const wave = Math.sin(x * 0.006 + time * 0.00055 + ribbon.phase) * ribbon.amplitude;
+        const cross = Math.cos(x * 0.003 + time * 0.00028 + index) * ribbon.amplitude * 0.38;
+        ctx.lineTo(x, startY + wave + cross);
+      }
+      ctx.lineWidth = ribbon.thickness;
+      ctx.strokeStyle = gradient;
+      ctx.shadowColor = ribbon.hue === 2 ? "rgba(255, 211, 122, 0.35)" : "rgba(112, 215, 255, 0.38)";
+      ctx.shadowBlur = 24;
+      ctx.stroke();
+    });
+    ctx.restore();
   }
 
   function drawHalo(sunX, sunY, time) {
@@ -219,6 +339,62 @@ function initAetherField() {
     ctx.restore();
   }
 
+  function drawFractures(time) {
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    fractures.forEach((fracture, index) => {
+      const pulse = Math.max(0, Math.sin(time * 0.0012 + fracture.phase));
+      const alpha = 0.08 + pulse * 0.26;
+      const segments = fracture.jag.length - 1;
+      ctx.beginPath();
+      for (let step = 0; step <= segments; step += 1) {
+        const progress = step / segments;
+        const distance = fracture.length * progress;
+        const bend = fracture.jag[step] * (0.55 + pulse * 0.7);
+        const x = fracture.x + Math.cos(fracture.angle) * distance + Math.cos(fracture.angle + Math.PI / 2) * bend;
+        const y = fracture.y + Math.sin(fracture.angle) * distance + Math.sin(fracture.angle + Math.PI / 2) * bend;
+        if (step === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = index % 3 === 0
+        ? `rgba(255, 211, 122, ${alpha})`
+        : `rgba(112, 215, 255, ${alpha})`;
+      ctx.lineWidth = 1 + pulse * 1.4;
+      ctx.shadowColor = index % 3 === 0 ? "rgba(255, 211, 122, 0.8)" : "rgba(112, 215, 255, 0.8)";
+      ctx.shadowBlur = 14 + pulse * 28;
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  function drawMeteors(time) {
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    for (const meteor of meteors) {
+      const travel = (meteor.phase + time * meteor.speed) % 1;
+      const x = meteor.x + travel * width * 1.32;
+      const y = meteor.y + travel * height * 0.26;
+      const tailX = x - meteor.length;
+      const tailY = y + meteor.length * 0.26;
+      const fade = Math.sin(travel * Math.PI);
+      const streak = ctx.createLinearGradient(tailX, tailY, x, y);
+      streak.addColorStop(0, "rgba(112, 215, 255, 0)");
+      streak.addColorStop(0.58, `rgba(112, 215, 255, ${0.12 * fade})`);
+      streak.addColorStop(1, `rgba(255, 238, 186, ${0.82 * fade})`);
+      ctx.strokeStyle = streak;
+      ctx.lineWidth = 1.4 + fade * 1.3;
+      ctx.beginPath();
+      ctx.moveTo(tailX, tailY);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, 1.5 + fade * 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 238, 186, ${0.58 * fade})`;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function drawSparks(time) {
     const cx = width * (0.72 + (pointer.x - 0.5) * 0.08);
     const cy = height * (0.42 + (pointer.y - 0.5) * 0.05);
@@ -254,24 +430,56 @@ function initAetherField() {
     ctx.stroke();
   }
 
+  function drawRiftLens(time) {
+    const cx = width * (0.62 + (pointer.x - 0.5) * 0.22);
+    const cy = height * (0.42 + (pointer.y - 0.5) * 0.18);
+    const radius = Math.min(width, height) * (width < 720 ? 0.22 : 0.16);
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.translate(cx, cy);
+    ctx.rotate(time * 0.00016);
+    for (let ring = 0; ring < 3; ring += 1) {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, radius * (1 + ring * 0.42), radius * (0.42 + ring * 0.2), ring * 0.42, 0, Math.PI * 2);
+      ctx.strokeStyle = ring === 0 ? "rgba(255, 211, 122, 0.28)" : "rgba(112, 215, 255, 0.16)";
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+    }
+    ctx.setLineDash([2, 10]);
+    ctx.lineDashOffset = -time * 0.018;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 1.86, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(158, 243, 200, 0.2)";
+    ctx.stroke();
+    ctx.restore();
+    ctx.setLineDash([]);
+  }
+
   function render(time = 0) {
     pointer.x += (pointer.tx - pointer.x) * 0.055;
     pointer.y += (pointer.ty - pointer.y) * 0.055;
 
     drawBackground(time);
+    drawAuroraRibbons(time);
     drawStars(time);
     drawGrid(time);
+    drawFractures(time);
+    drawMeteors(time);
     drawSparks(time);
     drawScanBeam(time);
+    drawRiftLens(time);
 
     frame = window.requestAnimationFrame(render);
   }
 
   function renderReduced() {
     drawBackground(0);
+    drawAuroraRibbons(0);
     drawStars(0);
     drawGrid(0);
+    drawFractures(0);
     drawSparks(0);
+    drawRiftLens(0);
   }
 
   window.addEventListener("resize", () => {
@@ -1126,12 +1334,13 @@ async function analyzeCurrentFile() {
   await requestAi(file, state.localAnalysis, state.frameDataUrls, signature);
 }
 
-els.file.addEventListener("change", () => {
-  const file = els.file.files[0] || null;
+function handleSelectedFile(file, sourceInput) {
   state.file = file;
   state.currentCaseId = "";
   state.fileSignature = fileSignature(file);
   els.fileName.textContent = file ? file.name : "No file selected";
+  if (sourceInput === els.file && els.camera) els.camera.value = "";
+  if (sourceInput === els.camera && els.file) els.file.value = "";
   renderPreview(file);
   if (file) {
     setStatus("Upload received. Starting analysis automatically.");
@@ -1140,6 +1349,14 @@ els.file.addEventListener("change", () => {
     setStatus("Upload media to start.");
     resetResults();
   }
+}
+
+els.file.addEventListener("change", () => {
+  handleSelectedFile(els.file.files[0] || null, els.file);
+});
+
+els.camera?.addEventListener("change", () => {
+  handleSelectedFile(els.camera.files[0] || null, els.camera);
 });
 
 els.rerun.addEventListener("click", analyzeCurrentFile);
@@ -1151,6 +1368,7 @@ els.clear.addEventListener("click", () => {
   state.frameDataUrls = [];
   state.localAnalysis = null;
   els.file.value = "";
+  if (els.camera) els.camera.value = "";
   els.fileName.textContent = "No file selected";
   els.frameCount.textContent = "0";
   renderPreview(null);
