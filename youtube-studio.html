@@ -1,73 +1,90 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AetherRift YouTube Studio</title>
-    <meta name="description" content="AetherRift creator export path for YouTube sky videos." />
-    <meta name="theme-color" content="#07111f" />
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body class="experience-page">
-    <canvas id="aetherField" class="aether-field" aria-hidden="true"></canvas>
-    <main class="app-shell">
-      <header class="topbar">
-        <a class="brand" href="./index.html" aria-label="AetherRift home">
-          <span class="brand-mark">AR</span>
-          <span>AetherRift</span>
-        </a>
-        <nav aria-label="Primary">
-          <a href="./index.html">Analyzer</a>
-          <a href="./archive.html">Archive</a>
-          <a href="./contests.html">Contests</a>
-          <a href="./youtube-studio.html">YouTube</a>
-          <a href="./pricing.html">Trial</a>
-        </nav>
-      </header>
+# AetherRift Sky Forensics
 
-      <section class="portal-hero">
-        <div>
-          <h1>Launch the sky clip, not just the file.</h1>
-          <p>
-            Open the official YouTube upload flow, then use AetherRift's direct read, scientific explanation,
-            and reliability notes as the basis for your title, description, and disclosure.
-          </p>
-        </div>
-        <div class="portal-grid">
-          <a class="portal-card" href="https://www.youtube.com/upload" target="_blank" rel="noreferrer">
-            <strong>Direct YouTube upload</strong>
-            <span>Opens the upload page for the YouTube account already logged into this browser.</span>
-          </a>
-          <a class="portal-card" href="https://studio.youtube.com/" target="_blank" rel="noreferrer">
-            <strong>YouTube Studio</strong>
-            <span>Manage drafts, thumbnails, descriptions, analytics, and channel settings.</span>
-          </a>
-          <a class="portal-card" href="https://support.google.com/youtube/answer/57407" target="_blank" rel="noreferrer">
-            <strong>Upload help</strong>
-            <span>Official YouTube instructions for uploading videos and managing visibility.</span>
-          </a>
-        </div>
-      </section>
+AetherRift is a focused replacement app for analyzing sky photos and videos: unidentified objects, unusual clouds, strange sun effects, halos, rays, reflections, and phone-camera artifacts.
 
-      <section class="orbital-row">
-        <article class="orbital-card">
-          <strong>Creator description formula</strong>
-          <ul>
-            <li>Start with what is visible, not what you hope it is.</li>
-            <li>Add date, location, direction, weather, and whether it was shot through glass.</li>
-            <li>Separate scientific explanation, uncertainty, and personal interpretation.</li>
-          </ul>
-        </article>
-        <article class="orbital-card">
-          <strong>Future direct upload path</strong>
-          <ul>
-            <li>Direct posting requires Google OAuth, YouTube Data API setup, and user consent.</li>
-            <li>This build uses the official upload link today so it does not fake channel access.</li>
-            <li>A future Pro backend can create drafts after Google API approval.</li>
-          </ul>
-        </article>
-      </section>
-    </main>
-    <script src="./experience.js"></script>
-  </body>
-</html>
+It is built to give a direct explanation instead of static filler. The app extracts image/video frames in the browser, sends those frames to a Netlify Function, and asks the AI to return structured scientific analysis with clearly separated uncertainty and optional symbolic/lore interpretation.
+
+## What It Does
+
+- Upload a sky photo or video.
+- Extracts still frames from videos in the browser.
+- Sends the frames to a Netlify Function using the OpenAI Responses API.
+- Returns a direct forensic read, science summary, top candidates, frame-by-frame observations, visible evidence, ordinary explanations, reliability limits, next checks, and research links.
+- If the AI endpoint is not configured or fails, the browser now still returns a local decipher result with candidate rankings, evidence, next checks, and research sources instead of leaving results blank.
+- Separates scientific explanations from speculative or symbolic interpretation.
+- Saves uploads in a local browser database for archive and portfolio review on the same device.
+- Provides contest-discovery pages, contest-fit suggestions, and external entry resources.
+- Includes a YouTube creator page with direct official upload and Studio links.
+- Includes a free-trial/subscription surface with a Stripe Checkout Session backend ready for Netlify environment variables.
+
+## Pages
+
+- `index.html` - animated analyzer and AI decoding workflow.
+- `archive.html` - local archive and portfolio review.
+- `contests.html` - contest vault and prize-opportunity resources.
+- `youtube-studio.html` - creator upload path and YouTube resources.
+- `pricing.html` - free trial and subscription plan surface.
+
+## Candidate Coverage
+
+Objects:
+aircraft, drone, bird, balloon, satellite, meteor/fireball, rocket or space debris, planet/star, searchlight/laser, and unknown sky phenomenon.
+
+Cloud/sun/atmospheric effects:
+22-degree halo, sundog/parhelion, solar corona, cloud iridescence, circumzenithal arc, rainbow, crepuscular rays, anticrepuscular rays, light pillar, lenticular cloud, mammatus cloud, asperitas cloud, contrails, smoke, haze, and wildfire haze.
+
+Camera and capture artifacts:
+lens flare, ghosting, window reflection, glass reflection, HDR bloom, overexposure, rolling shutter, autofocus blur, zoom artifacts, sensor noise, and compression artifacts.
+
+## Deploy On Netlify
+
+1. Upload this folder to a GitHub repo.
+2. Create a Netlify site from that GitHub repo.
+3. In Netlify, add environment variable:
+
+```text
+OPENAI_API_KEY
+```
+
+4. Trigger deploy.
+5. Open the site and upload a sky photo/video.
+
+Optional model override:
+
+```text
+OPENAI_MODEL
+```
+
+If `OPENAI_MODEL` is not set, the function tries the default model in the code and falls back to a smaller model if the default is unavailable.
+
+Optional Stripe subscription checkout:
+
+```text
+STRIPE_SECRET_KEY
+STRIPE_PRICE_ID
+STRIPE_TRIAL_DAYS
+```
+
+The app uses Stripe Checkout Sessions in subscription mode. Add a recurring Stripe Price ID in `STRIPE_PRICE_ID` and a secret key in `STRIPE_SECRET_KEY`. `STRIPE_TRIAL_DAYS` defaults to `7`.
+
+## Local Preview
+
+```powershell
+node .\static-server.cjs
+```
+
+Then open:
+
+```text
+http://127.0.0.1:4297/
+```
+
+Local preview can test the UI, frame extraction, local deciphering, research links, archive, and animation. Netlify deployment with `OPENAI_API_KEY` is required for deeper AI vision analysis.
+
+## Best Upload Tips
+
+- Use the original photo or video from your phone when possible.
+- Add the date/time, rough location, and direction if you know them.
+- For video, keep the horizon or a fixed landmark in frame if possible.
+- Upload both the original clip and a zoomed screenshot when something is tiny.
+- Mention if it was shot through a window, windshield, screen door, or tinted glass.
