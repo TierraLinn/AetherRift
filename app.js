@@ -1,11 +1,18 @@
 const state = {
   file: null,
   fileSignature: "",
+  currentCaseId: "",
   previewUrl: null,
   frameDataUrls: [],
   localAnalysis: null,
   aiRequestId: 0
 };
+
+const DB_NAME = "aetherrift-media-db";
+const DB_VERSION = 1;
+const STORE_NAME = "uploads";
+const TRIAL_KEY = "aetherrift-membership";
+const TRIAL_DAYS = 7;
 
 const skyCategories = [
   "aircraft",
@@ -46,13 +53,247 @@ const els = {
   nextSteps: document.querySelector("#nextSteps"),
   researchQuery: document.querySelector("#researchQuery"),
   researchLinks: document.querySelector("#researchLinks"),
+  archiveList: document.querySelector("#archiveList"),
+  portfolioList: document.querySelector("#portfolioList"),
+  contestFit: document.querySelector("#contestFit"),
+  contestResources: document.querySelector("#contestResources"),
+  trialStatus: document.querySelector("#trialStatus"),
+  startTrial: document.querySelector("#startTrial"),
+  upgradePlan: document.querySelector("#upgradePlan"),
   location: document.querySelector("#captureLocation"),
   time: document.querySelector("#captureTime"),
   direction: document.querySelector("#captureDirection"),
   notes: document.querySelector("#captureNotes"),
   rerun: document.querySelector("#rerunAnalysis"),
-  clear: document.querySelector("#clearCase")
+  clear: document.querySelector("#clearCase"),
+  clearArchive: document.querySelector("#clearArchive")
 };
+
+function initAetherField() {
+  const canvas = document.querySelector("#aetherField");
+  if (!canvas) return;
+
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const pointer = { x: 0.58, y: 0.36, tx: 0.58, ty: 0.36 };
+  const stars = [];
+  const sparks = [];
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let frame = 0;
+
+  function resetField() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    stars.length = 0;
+    sparks.length = 0;
+
+    const starCount = Math.max(90, Math.floor((width * height) / 11000));
+    for (let index = 0; index < starCount; index += 1) {
+      stars.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        z: 0.35 + Math.random() * 1.4,
+        radius: 0.4 + Math.random() * 1.7,
+        phase: Math.random() * Math.PI * 2,
+        tint: Math.random() > 0.74 ? "gold" : Math.random() > 0.58 ? "mint" : "cyan"
+      });
+    }
+
+    const sparkCount = Math.max(26, Math.floor(width / 34));
+    for (let index = 0; index < sparkCount; index += 1) {
+      sparks.push({
+        angle: Math.random() * Math.PI * 2,
+        orbit: 0.22 + Math.random() * 0.5,
+        speed: 0.00055 + Math.random() * 0.0015,
+        size: 1.2 + Math.random() * 3.8,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function colorFor(tint, alpha) {
+    if (tint === "gold") return `rgba(255, 211, 122, ${alpha})`;
+    if (tint === "mint") return `rgba(158, 243, 200, ${alpha})`;
+    return `rgba(112, 215, 255, ${alpha})`;
+  }
+
+  function drawBackground(time) {
+    const sunX = width * (0.73 + (pointer.x - 0.5) * 0.05);
+    const sunY = height * (0.19 + (pointer.y - 0.5) * 0.06);
+    const sky = ctx.createLinearGradient(0, 0, width, height);
+    sky.addColorStop(0, "#050b17");
+    sky.addColorStop(0.42, "#071526");
+    sky.addColorStop(1, "#020409");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+
+    const glow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, Math.max(width, height) * 0.7);
+    glow.addColorStop(0, "rgba(255, 225, 150, 0.5)");
+    glow.addColorStop(0.08, "rgba(255, 211, 122, 0.22)");
+    glow.addColorStop(0.18, "rgba(112, 215, 255, 0.12)");
+    glow.addColorStop(0.45, "rgba(112, 215, 255, 0.04)");
+    glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+
+    const dawn = ctx.createLinearGradient(0, height * 0.68, width, height);
+    dawn.addColorStop(0, "rgba(112, 215, 255, 0)");
+    dawn.addColorStop(0.55, "rgba(255, 211, 122, 0.08)");
+    dawn.addColorStop(1, "rgba(158, 243, 200, 0.03)");
+    ctx.fillStyle = dawn;
+    ctx.fillRect(0, height * 0.5, width, height * 0.5);
+
+    drawHalo(sunX, sunY, time);
+  }
+
+  function drawHalo(sunX, sunY, time) {
+    const radius = Math.min(width, height) * 0.32;
+    ctx.save();
+    ctx.translate(sunX, sunY);
+    ctx.rotate(time * 0.000035 + (pointer.x - 0.5) * 0.25);
+    for (let ring = 0; ring < 4; ring += 1) {
+      const r = radius + ring * 34;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 1.34, r * 0.48, -0.15, Math.PI * 0.06, Math.PI * (1.23 + ring * 0.04));
+      ctx.strokeStyle = ring % 2
+        ? "rgba(158, 243, 200, 0.16)"
+        : "rgba(112, 215, 255, 0.2)";
+      ctx.lineWidth = ring === 0 ? 1.8 : 1;
+      ctx.stroke();
+    }
+
+    ctx.setLineDash([10, 18]);
+    ctx.lineDashOffset = -time * 0.018;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, radius * 1.9, radius * 0.68, 0.22, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(255, 211, 122, 0.18)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+    ctx.setLineDash([]);
+  }
+
+  function drawStars(time) {
+    for (const star of stars) {
+      const parallaxX = (pointer.x - 0.5) * star.z * 38;
+      const parallaxY = (pointer.y - 0.5) * star.z * 25;
+      const twinkle = 0.38 + Math.sin(time * 0.0015 + star.phase) * 0.34;
+      ctx.beginPath();
+      ctx.arc(star.x + parallaxX, star.y + parallaxY, star.radius, 0, Math.PI * 2);
+      ctx.fillStyle = colorFor(star.tint, Math.max(0.08, twinkle));
+      ctx.fill();
+    }
+  }
+
+  function drawGrid(time) {
+    const gap = width < 700 ? 58 : 72;
+    const drift = (time * 0.008) % gap;
+    ctx.save();
+    ctx.globalAlpha = 0.26;
+    ctx.strokeStyle = "rgba(112, 215, 255, 0.13)";
+    ctx.lineWidth = 1;
+
+    for (let x = -gap + drift; x < width + gap; x += gap) {
+      ctx.beginPath();
+      ctx.moveTo(x + (pointer.x - 0.5) * 18, height * 0.08);
+      ctx.lineTo(x - width * 0.16, height);
+      ctx.stroke();
+    }
+
+    for (let y = height * 0.18; y < height; y += gap) {
+      ctx.beginPath();
+      ctx.moveTo(0, y + (pointer.y - 0.5) * 15);
+      ctx.lineTo(width, y - height * 0.05);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawSparks(time) {
+    const cx = width * (0.72 + (pointer.x - 0.5) * 0.08);
+    const cy = height * (0.42 + (pointer.y - 0.5) * 0.05);
+    const base = Math.min(width, height);
+
+    for (const spark of sparks) {
+      const angle = spark.angle + time * spark.speed;
+      const rx = base * spark.orbit * 1.38;
+      const ry = base * spark.orbit * 0.42;
+      const x = cx + Math.cos(angle) * rx;
+      const y = cy + Math.sin(angle) * ry;
+      const alpha = 0.18 + Math.sin(time * 0.002 + spark.phase) * 0.16;
+      ctx.beginPath();
+      ctx.arc(x, y, spark.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(158, 243, 200, ${Math.max(0.06, alpha)})`;
+      ctx.fill();
+    }
+  }
+
+  function drawScanBeam(time) {
+    const startX = width * (0.08 + pointer.x * 0.06);
+    const endX = width * (0.78 + pointer.x * 0.08);
+    const y = height * (0.58 + Math.sin(time * 0.00055) * 0.18);
+    const beam = ctx.createLinearGradient(startX, y, endX, y - height * 0.28);
+    beam.addColorStop(0, "rgba(112, 215, 255, 0)");
+    beam.addColorStop(0.45, "rgba(112, 215, 255, 0.13)");
+    beam.addColorStop(1, "rgba(255, 211, 122, 0)");
+    ctx.strokeStyle = beam;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(startX, y);
+    ctx.quadraticCurveTo(width * 0.52, y - height * 0.22, endX, y - height * 0.28);
+    ctx.stroke();
+  }
+
+  function render(time = 0) {
+    pointer.x += (pointer.tx - pointer.x) * 0.055;
+    pointer.y += (pointer.ty - pointer.y) * 0.055;
+
+    drawBackground(time);
+    drawStars(time);
+    drawGrid(time);
+    drawSparks(time);
+    drawScanBeam(time);
+
+    frame = window.requestAnimationFrame(render);
+  }
+
+  function renderReduced() {
+    drawBackground(0);
+    drawStars(0);
+    drawGrid(0);
+    drawSparks(0);
+  }
+
+  window.addEventListener("resize", () => {
+    window.cancelAnimationFrame(frame);
+    resetField();
+    if (prefersReducedMotion) renderReduced();
+    else render();
+  }, { passive: true });
+
+  window.addEventListener("pointermove", (event) => {
+    pointer.tx = event.clientX / Math.max(1, width);
+    pointer.ty = event.clientY / Math.max(1, height);
+  }, { passive: true });
+
+  window.addEventListener("scroll", () => {
+    pointer.ty = Math.min(0.86, 0.34 + window.scrollY / Math.max(900, document.body.scrollHeight));
+  }, { passive: true });
+
+  resetField();
+  if (prefersReducedMotion) renderReduced();
+  else render();
+}
 
 function escapeHtml(value = "") {
   return String(value)
@@ -75,6 +316,63 @@ function formatBytes(bytes = 0) {
   return `${(bytes / (1024 ** index)).toFixed(index ? 1 : 0)} ${units[index]}`;
 }
 
+function openMediaDb() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        const store = db.createObjectStore(STORE_NAME, { keyPath: "id" });
+        store.createIndex("createdAt", "createdAt");
+        store.createIndex("portfolioScore", "portfolioScore");
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function withStore(mode, callback) {
+  const db = await openMediaDb();
+  return await new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_NAME, mode);
+    const store = transaction.objectStore(STORE_NAME);
+    const result = callback(store);
+    transaction.oncomplete = () => {
+      db.close();
+      resolve(result?.result ?? result);
+    };
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error);
+    };
+  });
+}
+
+function getAllRecords() {
+  return withStore("readonly", (store) => store.getAll());
+}
+
+function putRecord(record) {
+  return withStore("readwrite", (store) => store.put(record));
+}
+
+async function patchRecord(id, patch) {
+  if (!id) return;
+  const existing = await withStore("readonly", (store) => store.get(id));
+  if (!existing) return;
+  await putRecord({ ...existing, ...patch, updatedAt: new Date().toISOString() });
+}
+
+function clearRecords() {
+  return withStore("readwrite", (store) => store.clear());
+}
+
+function makeId() {
+  if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+  return `case-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
 function setStatus(text) {
   els.status.textContent = text;
 }
@@ -83,6 +381,49 @@ function renderList(target, items, empty = "No result yet.") {
   target.innerHTML = (items?.length ? items : [empty])
     .map((item) => `<li>${escapeHtml(item)}</li>`)
     .join("");
+}
+
+function membershipState() {
+  const raw = localStorage.getItem(TRIAL_KEY);
+  if (!raw) return { plan: "free", trialStartedAt: "", trialEndsAt: "" };
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return { plan: "free", trialStartedAt: "", trialEndsAt: "" };
+  }
+}
+
+function saveMembership(stateValue) {
+  localStorage.setItem(TRIAL_KEY, JSON.stringify(stateValue));
+  renderMembership();
+}
+
+function startFreeTrial() {
+  const now = Date.now();
+  const trialEndsAt = new Date(now + TRIAL_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  saveMembership({
+    plan: "trial",
+    trialStartedAt: new Date(now).toISOString(),
+    trialEndsAt
+  });
+}
+
+function renderMembership() {
+  const membership = membershipState();
+  if (!els.trialStatus) return;
+
+  if (membership.plan === "trial" && membership.trialEndsAt) {
+    const msLeft = new Date(membership.trialEndsAt).getTime() - Date.now();
+    const daysLeft = Math.max(0, Math.ceil(msLeft / (24 * 60 * 60 * 1000)));
+    els.trialStatus.textContent = daysLeft
+      ? `Free trial active: ${daysLeft} day${daysLeft === 1 ? "" : "s"} left on this device.`
+      : "Free trial expired on this device. Upgrade to keep premium storage and contest tools ready.";
+    els.startTrial.textContent = daysLeft ? "Trial Active" : "Restart Local Trial";
+    return;
+  }
+
+  els.trialStatus.textContent = "Free mode is ready. Start a local free trial to unlock the full contest-and-portfolio workflow on this device.";
+  els.startTrial.textContent = "Start Free Trial";
 }
 
 function resetResults(message = "No sky phenomenon analyzed yet.") {
@@ -465,6 +806,210 @@ function renderResearch(keywords = [], category = "") {
   )).join("");
 }
 
+function currentMetadata() {
+  return {
+    location: els.location.value.trim(),
+    time: els.time.value.trim(),
+    direction: els.direction.value.trim(),
+    notes: els.notes.value.trim()
+  };
+}
+
+function contestResources(query = "sky phenomenon photography video contest cash prize") {
+  const encoded = encodeURIComponent(query);
+  return [
+    ["Cash-prize photo/video search", `https://www.google.com/search?q=${encoded}`],
+    ["Picter open calls", "https://www.picter.com/"],
+    ["Submittable Discover", "https://www.submittable.com/discover"],
+    ["FilmFreeway festivals", "https://filmfreeway.com/"],
+    ["LensCulture competitions", "https://www.lensculture.com/photo-competitions"],
+    ["CEWE Photo Award", "https://contest.cewe.co.uk/cewephotoaward"],
+    ["YouTube upload", "https://www.youtube.com/upload"]
+  ];
+}
+
+function contestFitFor(analysis = {}, file = state.file, localAnalysis = state.localAnalysis) {
+  const classification = analysis.classification || {};
+  const category = classification.primaryCategory || "unknown sky phenomenon";
+  const text = [
+    category,
+    analysis.directAnswer,
+    ...(analysis.researchKeywords || []),
+    ...(analysis.scientificExplanation || []),
+    ...(localAnalysis?.phenomenonHints || [])
+  ].join(" ").toLowerCase();
+  const isVideo = file?.type?.startsWith("video/");
+  const fits = [];
+
+  if (/halo|sundog|corona|iridescence|ray|pillar|arc|cloud|haze|sun|atmospheric/.test(text)) {
+    fits.push({
+      title: "Atmospheric optics / weather photography",
+      angle: "Best for photo awards, weather-image calls, science communication, nature/landscape contests, and unusual-light galleries.",
+      keywords: ["atmospheric optics photography contest", "weather photography award", "cloud iridescence photo contest"]
+    });
+  }
+
+  if (/aircraft|drone|satellite|meteor|fireball|rocket|space|planet|star|object/.test(text)) {
+    fits.push({
+      title: "Sky-object evidence / science video",
+      angle: "Best for astronomy, science media, unexplained-sky documentation, short documentary, and experimental video submissions.",
+      keywords: ["astronomy photo contest", "science video contest", "short documentary festival sky footage"]
+    });
+  }
+
+  if (/lens|flare|artifact|reflection|hdr|bloom|overexposure|compression/.test(text)) {
+    fits.push({
+      title: "Experimental visual / phone-camera study",
+      angle: "Best for experimental photography, mobile photography, visual-art open calls, and process-based media submissions.",
+      keywords: ["mobile photography contest", "experimental photography open call", "visual art media open call"]
+    });
+  }
+
+  if (isVideo) {
+    fits.push({
+      title: "Short film / creator platforms",
+      angle: "Best for short-form festivals, YouTube channel publishing, experimental film, and science-communication reels.",
+      keywords: ["short film festival nature video", "experimental short film contest", "science communication video contest"]
+    });
+  }
+
+  if (!fits.length) {
+    fits.push({
+      title: "General nature / unusual sky submission",
+      angle: "Best for open photography calls, local news/weather submissions, nature contests, and broad visual-art competitions.",
+      keywords: ["nature photography contest cash prize", "unusual sky photo contest", "open call photography contest"]
+    });
+  }
+
+  return fits.slice(0, 4);
+}
+
+function contestSearchQuery(fits = [], analysis = {}) {
+  const keywords = fits.flatMap((fit) => fit.keywords || []);
+  return [...new Set([
+    ...(analysis.researchKeywords || []),
+    ...keywords,
+    "cash prize",
+    "open call"
+  ])].slice(0, 10).join(" ");
+}
+
+function portfolioScoreFor(record) {
+  const analysis = record.analysis || {};
+  const direct = analysis.directAnswer || "";
+  const confidence = analysis.classification?.confidence || analysis.confidence || "low";
+  let score = 46;
+  if (record.fileType?.startsWith("video/")) score += 8;
+  if (confidence === "high") score += 20;
+  if (confidence === "medium") score += 12;
+  if (/halo|sundog|iridescence|meteor|fireball|satellite|unusual|rare|dramatic|bright/i.test(direct)) score += 14;
+  score += Math.min(12, (analysis.visualEvidence || []).length * 2);
+  score += Math.min(10, (analysis.scientificExplanation || []).length * 2);
+  return Math.max(0, Math.min(100, Math.round(score)));
+}
+
+function renderContestFit(analysis = {}, file = state.file) {
+  const fits = contestFitFor(analysis, file);
+  els.contestFit.innerHTML = fits.map((fit) => `
+    <article class="contest-card">
+      <h3>${escapeHtml(fit.title)}</h3>
+      <p>${escapeHtml(fit.angle)}</p>
+      <div class="pill-row">${fit.keywords.map((keyword) => `<span class="pill">${escapeHtml(keyword)}</span>`).join("")}</div>
+    </article>
+  `).join("");
+  renderContestResources(contestSearchQuery(fits, analysis));
+  return fits;
+}
+
+function renderContestResources(query = "sky phenomenon photography video contest cash prize") {
+  els.contestResources.innerHTML = contestResources(query).map(([label, href]) => (
+    `<a href="${href}" target="_blank" rel="noreferrer">${escapeHtml(label)}</a>`
+  )).join("");
+}
+
+function fileKindLabel(record) {
+  if (record.fileType?.startsWith("video/")) return "video";
+  if (record.fileType?.startsWith("image/")) return "photo";
+  return "media";
+}
+
+function renderMediaCard(record) {
+  const url = record.fileBlob ? URL.createObjectURL(record.fileBlob) : "";
+  const isVideo = record.fileType?.startsWith("video/");
+  const thumb = url
+    ? isVideo
+      ? `<video src="${url}" muted playsinline preload="metadata"></video>`
+      : `<img src="${url}" alt="">`
+    : `<span>${escapeHtml(fileKindLabel(record))}</span>`;
+  const primary = record.analysis?.classification?.primaryCategory || record.localAnalysis?.skyType || "pending analysis";
+  const score = record.portfolioScore ?? portfolioScoreFor(record);
+  const created = record.createdAt ? new Date(record.createdAt).toLocaleString() : "saved";
+  return `
+    <article class="media-card">
+      <div class="media-thumb">${thumb}</div>
+      <div>
+        <h3>${escapeHtml(record.fileName || "Untitled sky capture")}</h3>
+        <p>${escapeHtml(primary)} | ${escapeHtml(fileKindLabel(record))} | ${escapeHtml(created)}</p>
+        <div class="pill-row">
+          <span class="pill">portfolio ${score}/100</span>
+          <span class="pill">${escapeHtml(record.fileSize || "")}</span>
+          ${record.metadata?.location ? `<span class="pill">${escapeHtml(record.metadata.location)}</span>` : ""}
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+async function refreshLibrary() {
+  try {
+    const records = (await getAllRecords()).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    if (!records.length) {
+      els.archiveList.innerHTML = `<p class="empty">${escapeHtml("Uploads will save here on this device after analysis starts.")}</p>`;
+      els.portfolioList.innerHTML = `<p class="empty">${escapeHtml("AetherRift will rank your strongest sky photos and videos here.")}</p>`;
+      return;
+    }
+
+    els.archiveList.innerHTML = records.map(renderMediaCard).join("");
+    els.portfolioList.innerHTML = [...records]
+      .map((record) => ({ ...record, portfolioScore: record.portfolioScore ?? portfolioScoreFor(record) }))
+      .sort((a, b) => b.portfolioScore - a.portfolioScore)
+      .slice(0, 6)
+      .map(renderMediaCard)
+      .join("");
+  } catch (error) {
+    els.archiveList.innerHTML = `<p class="empty">${escapeHtml("Local archive is not available in this browser session.")}</p>`;
+    els.portfolioList.innerHTML = `<p class="empty">${escapeHtml("Portfolio ranking needs local browser database access.")}</p>`;
+  }
+}
+
+async function ensureCurrentRecord(file) {
+  if (state.currentCaseId) return state.currentCaseId;
+  const id = makeId();
+  state.currentCaseId = id;
+  const record = {
+    id,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    fileName: file.name,
+    fileType: file.type,
+    fileSize: formatBytes(file.size),
+    fileBlob: file,
+    metadata: currentMetadata(),
+    status: "started",
+    portfolioScore: 40
+  };
+  try {
+    await putRecord(record);
+    await refreshLibrary();
+  } catch (error) {
+    renderList(els.nextSteps, [
+      "This browser could not save the upload locally. Continue analysis, then export or upload the original file somewhere safe.",
+      "Large videos can exceed browser storage quota; try a shorter clip if archive saving fails."
+    ]);
+  }
+  return id;
+}
+
 function renderAiResult(result) {
   const analysis = result.analysis || result;
   const classification = analysis.classification || {};
@@ -490,6 +1035,17 @@ function renderAiResult(result) {
   ]);
   renderList(els.nextSteps, analysis.nextChecks || analysis.nextQuestions || []);
   renderResearch(analysis.researchKeywords || [], classification.primaryCategory);
+  const contestFits = renderContestFit(analysis, state.file);
+  const recordPatch = {
+    analysis,
+    contestFits,
+    status: "analyzed"
+  };
+  recordPatch.portfolioScore = portfolioScoreFor({
+    fileType: state.file?.type || "",
+    analysis
+  });
+  patchRecord(state.currentCaseId, recordPatch).then(refreshLibrary).catch(() => {});
 }
 
 async function requestAi(file, localAnalysis, frameDataUrls, signature) {
@@ -538,6 +1094,7 @@ async function analyzeCurrentFile() {
     setStatus("Choose a sky photo or video first.");
     return;
   }
+  await ensureCurrentRecord(file);
   const signature = fileSignature(file);
   state.fileSignature = signature;
   resetResults("Reading your sky capture...");
@@ -558,6 +1115,13 @@ async function analyzeCurrentFile() {
 
   state.localAnalysis = describeLocalMetrics(frames, file);
   renderLocalWaiting(state.localAnalysis);
+  renderContestFit({}, file);
+  patchRecord(state.currentCaseId, {
+    localAnalysis: state.localAnalysis,
+    metadata: currentMetadata(),
+    status: "frames prepared",
+    portfolioScore: 48
+  }).then(refreshLibrary).catch(() => {});
   renderResearch(["sky phenomenon identification", state.localAnalysis.skyType, ...(state.localAnalysis.phenomenonHints || [])], "unknown sky phenomenon");
   await requestAi(file, state.localAnalysis, state.frameDataUrls, signature);
 }
@@ -565,6 +1129,7 @@ async function analyzeCurrentFile() {
 els.file.addEventListener("change", () => {
   const file = els.file.files[0] || null;
   state.file = file;
+  state.currentCaseId = "";
   state.fileSignature = fileSignature(file);
   els.fileName.textContent = file ? file.name : "No file selected";
   renderPreview(file);
@@ -582,6 +1147,7 @@ els.clear.addEventListener("click", () => {
   state.aiRequestId += 1;
   state.file = null;
   state.fileSignature = "";
+  state.currentCaseId = "";
   state.frameDataUrls = [];
   state.localAnalysis = null;
   els.file.value = "";
@@ -592,4 +1158,34 @@ els.clear.addEventListener("click", () => {
   resetResults();
 });
 
+els.clearArchive?.addEventListener("click", async () => {
+  await clearRecords();
+  await refreshLibrary();
+});
+
+els.startTrial?.addEventListener("click", startFreeTrial);
+
+els.upgradePlan?.addEventListener("click", async () => {
+  setStatus("Opening subscription checkout...");
+  try {
+    const response = await fetch("/.netlify/functions/create-checkout-session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ plan: "rift-pro" })
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || !payload.url) {
+      setStatus(payload.error || "Subscription checkout is not configured yet. Add STRIPE_SECRET_KEY and STRIPE_PRICE_ID in Netlify.");
+      return;
+    }
+    window.location.href = payload.url;
+  } catch {
+    setStatus("Subscription checkout is not reachable yet. Add Stripe environment variables in Netlify.");
+  }
+});
+
+initAetherField();
 resetResults();
+renderMembership();
+renderContestResources();
+refreshLibrary();

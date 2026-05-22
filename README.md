@@ -11,6 +11,18 @@ It is built to give a direct explanation instead of static filler. The app extra
 - Sends the frames to a Netlify Function using the OpenAI Responses API.
 - Returns a direct forensic read, science summary, top candidates, frame-by-frame observations, visible evidence, ordinary explanations, reliability limits, next checks, and research links.
 - Separates scientific explanations from speculative or symbolic interpretation.
+- Saves uploads in a local browser database for archive and portfolio review on the same device.
+- Provides contest-discovery pages, contest-fit suggestions, and external entry resources.
+- Includes a YouTube creator page with direct official upload and Studio links.
+- Includes a free-trial/subscription surface with a Stripe Checkout Session backend ready for Netlify environment variables.
+
+## Pages
+
+- `index.html` - animated analyzer and AI decoding workflow.
+- `archive.html` - local archive and portfolio review.
+- `contests.html` - contest vault and prize-opportunity resources.
+- `youtube-studio.html` - creator upload path and YouTube resources.
+- `pricing.html` - free trial and subscription plan surface.
 
 ## Candidate Coverage
 
@@ -43,6 +55,16 @@ OPENAI_MODEL
 ```
 
 If `OPENAI_MODEL` is not set, the function tries the default model in the code and falls back to a smaller model if the default is unavailable.
+
+Optional Stripe subscription checkout:
+
+```text
+STRIPE_SECRET_KEY
+STRIPE_PRICE_ID
+STRIPE_TRIAL_DAYS
+```
+
+The app uses Stripe Checkout Sessions in subscription mode. Add a recurring Stripe Price ID in `STRIPE_PRICE_ID` and a secret key in `STRIPE_SECRET_KEY`. `STRIPE_TRIAL_DAYS` defaults to `7`.
 
 ## Local Preview
 

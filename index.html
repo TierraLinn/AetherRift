@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <canvas id="aetherField" class="aether-field" aria-hidden="true"></canvas>
     <main class="app-shell">
       <header class="topbar">
         <a class="brand" href="./index.html" aria-label="AetherRift home">
@@ -22,6 +23,10 @@
         <nav aria-label="Primary">
           <a href="#analyzer">Analyzer</a>
           <a href="#results">Results</a>
+          <a href="./pricing.html">Trial</a>
+          <a href="./archive.html">Archive</a>
+          <a href="./contests.html">Contests</a>
+          <a href="./youtube-studio.html">YouTube</a>
           <a href="#checks">Checks</a>
         </nav>
       </header>
@@ -34,9 +39,28 @@
             halos, rays, reflections, and atmospheric effects, then separates scientific
             explanations from unknown or symbolic possibilities.
           </p>
+          <div class="hero-instruments" aria-hidden="true">
+            <div>
+              <strong>22 deg halo</strong>
+              <span>ice crystal check</span>
+            </div>
+            <div>
+              <strong>orbital pass</strong>
+              <span>satellite path compare</span>
+            </div>
+            <div>
+              <strong>lens flare</strong>
+              <span>artifact review</span>
+            </div>
+          </div>
         </div>
 
         <section class="uploader" aria-label="Upload sky media">
+          <div class="uploader-radar" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
           <label class="drop-zone" for="skyFile">
             <input id="skyFile" type="file" accept="image/*,video/*" capture="environment" />
             <span class="drop-title">Choose sky photo or video</span>
@@ -88,6 +112,32 @@
         </div>
       </section>
 
+      <section class="membership-panel" id="membership">
+        <div>
+          <span class="label">Freemium access</span>
+          <h2>Start with a free trial. Upgrade for deeper decoding, storage, and contest tools.</h2>
+          <p id="trialStatus">Trial status will appear here.</p>
+        </div>
+        <div class="membership-actions">
+          <button id="startTrial" type="button">Start Free Trial</button>
+          <button id="upgradePlan" type="button" class="secondary">Upgrade Subscription</button>
+        </div>
+        <div class="plan-grid" aria-label="AetherRift plan comparison">
+          <article>
+            <strong>Free Trial</strong>
+            <span>Sample AI decoding, local archive, portfolio ranking, contest search resources.</span>
+          </article>
+          <article>
+            <strong>Rift Pro</strong>
+            <span>More saved media, deeper photo/video descriptions, contest prep checklists, creator export tools.</span>
+          </article>
+          <article>
+            <strong>Submission Studio</strong>
+            <span>Designed for future real cloud storage, payment billing, and guided contest submission workflows.</span>
+          </article>
+        </div>
+      </section>
+
       <section class="results-grid" id="results">
         <article class="panel direct-answer">
           <span class="label">Direct forensic read</span>
@@ -127,6 +177,80 @@
             <li>Lighting, shape, motion, trail, blinking, and camera clues will appear here.</li>
           </ul>
         </article>
+      </section>
+
+      <section class="capability-strip" aria-label="AetherRift capability overview">
+        <article>
+          <strong>Atmospheric optics</strong>
+          <span>Halos, sundogs, corona, rays, iridescence, arcs, haze.</span>
+        </article>
+        <article>
+          <strong>Objects in motion</strong>
+          <span>Aircraft, drones, satellites, meteors, birds, balloons.</span>
+        </article>
+        <article>
+          <strong>Phone-camera truthing</strong>
+          <span>Lens flare, HDR bloom, reflections, rolling shutter, compression.</span>
+        </article>
+      </section>
+
+      <section class="workspace-grid" id="archive">
+        <article class="panel">
+          <div class="section-heading">
+            <div>
+              <span class="label">Local archive</span>
+              <h2>Saved uploads</h2>
+            </div>
+            <button id="clearArchive" type="button" class="secondary small-button">Clear archive</button>
+          </div>
+          <div id="archiveList" class="media-list">
+            <p class="empty">Uploads will save here on this device after analysis starts.</p>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="section-heading">
+            <div>
+              <span class="label">Portfolio</span>
+              <h2>Best submission picks</h2>
+            </div>
+          </div>
+          <div id="portfolioList" class="media-list">
+            <p class="empty">AetherRift will rank your strongest sky photos and videos here.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="workspace-grid" id="contests">
+        <article class="panel">
+          <span class="label">Prize finder</span>
+          <h2>Contest fit for this upload</h2>
+          <div id="contestFit" class="contest-fit">
+            <p class="empty">Upload media to get contest categories, entry angles, and resource links.</p>
+          </div>
+        </article>
+
+        <article class="panel">
+          <span class="label">Contest resources</span>
+          <h2>Places to search for prize opportunities</h2>
+          <div id="contestResources" class="research-links"></div>
+        </article>
+      </section>
+
+      <section class="youtube-panel" id="youtube">
+        <div>
+          <span class="label">Creator export</span>
+          <h2>YouTube upload path</h2>
+          <p>
+            AetherRift cannot post directly to your YouTube channel without Google OAuth approval,
+            but it can prepare your analysis and open the official upload page for your logged-in account.
+          </p>
+        </div>
+        <div class="youtube-actions">
+          <a class="action-link primary-link" href="https://www.youtube.com/upload" target="_blank" rel="noreferrer">Open YouTube upload</a>
+          <a class="action-link" href="https://studio.youtube.com/" target="_blank" rel="noreferrer">Open YouTube Studio</a>
+          <a class="action-link" href="https://support.google.com/youtube/answer/57407" target="_blank" rel="noreferrer">Upload help</a>
+        </div>
       </section>
 
       <section class="checks" id="checks">

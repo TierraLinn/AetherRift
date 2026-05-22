@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AetherRift Archive</title>
+    <meta name="description" content="Local AetherRift media archive and portfolio space." />
+    <meta name="theme-color" content="#07111f" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="experience-page">
+    <canvas id="aetherField" class="aether-field" aria-hidden="true"></canvas>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html" aria-label="AetherRift home">
+          <span class="brand-mark">AR</span>
+          <span>AetherRift</span>
+        </a>
+        <nav aria-label="Primary">
+          <a href="./index.html">Analyzer</a>
+          <a href="./archive.html">Archive</a>
+          <a href="./contests.html">Contests</a>
+          <a href="./youtube-studio.html">YouTube</a>
+          <a href="./pricing.html">Trial</a>
+        </nav>
+      </header>
+
+      <section class="portal-hero">
+        <div>
+          <h1>Your sky evidence vault.</h1>
+          <p>
+            AetherRift saves uploads in this browser using a local database, then ranks the strongest
+            portfolio candidates for future contest entries and creator posts.
+          </p>
+        </div>
+        <div class="page-actions">
+          <a class="action-link primary-link" href="./index.html#analyzer">Analyze new upload</a>
+          <a class="action-link" href="./contests.html">Find contests</a>
+        </div>
+      </section>
+
+      <section class="workspace-grid">
+        <article class="panel">
+          <span class="label">Local archive</span>
+          <h2>Saved on this device</h2>
+          <div id="archivePageList" class="media-list">
+            <p class="empty">Analyze media on the main page and saved uploads will appear here.</p>
+          </div>
+        </article>
+        <article class="panel">
+          <span class="label">Portfolio</span>
+          <h2>Highest-ranked captures</h2>
+          <div id="portfolioPageList" class="media-list">
+            <p class="empty">Portfolio picks appear after your first analyzed upload.</p>
+          </div>
+        </article>
+      </section>
+    </main>
+    <script src="./experience.js"></script>
+    <script src="./library-page.js"></script>
+  </body>
+</html>

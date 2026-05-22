@@ -26,6 +26,13 @@ http.createServer((req, res) => {
     }), "application/json; charset=utf-8");
     return;
   }
+  if (url.pathname === "/.netlify/functions/create-checkout-session") {
+    send(res, 503, JSON.stringify({
+      error: "Local static server does not create Stripe checkout sessions. Deploy to Netlify and add STRIPE_SECRET_KEY plus STRIPE_PRICE_ID.",
+      setupRequired: true
+    }), "application/json; charset=utf-8");
+    return;
+  }
 
   const clean = decodeURIComponent(url.pathname).replace(/^\/+/, "");
   const requested = clean && clean !== "/" ? clean : "index.html";
